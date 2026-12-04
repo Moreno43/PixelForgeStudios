@@ -9,7 +9,7 @@ namespace PixelForge
     public sealed class ForgeEnvironmentAssets : ScriptableObject
     {
         // Se incrementa cuando el editor añade campos, para actualizar un asset existente en vez de recrearlo.
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
         public int version;
         // Versión 1: terreno original, capas de pasto y tierra, un pino, una roca y los shaders URP.
         public TerrainData sourceTerrain;
@@ -26,5 +26,8 @@ namespace PixelForge
         public Material[] sourceMaterials, urpMaterials;
         // Material de las motas de polvo luminosas.
         public Material moteMaterial;
+        // Versión 3: materiales guardados del suelo y del pasto. Un material creado solo por código no le dice a Unity qué
+        // variantes de shader necesita, así que la build las eliminaba y el suelo salía gris y el pasto como bloques blancos.
+        public Material terrainMaterial, grassMaterial, dryGrassMaterial;
     }
 }

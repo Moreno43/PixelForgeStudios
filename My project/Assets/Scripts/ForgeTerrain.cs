@@ -75,7 +75,12 @@ namespace PixelForge
             Grass(data,assets);
             // Crea el objeto Terrain centrado en el origen.
             var go=Terrain.CreateTerrainGameObject(data);go.name="Arena Terrain · Terrain Sample";go.transform.position=new Vector3(-Size*.5f,-5,-Size*.5f);
-            var terrain=go.GetComponent<Terrain>();terrain.materialTemplate=new Material(assets.terrainShader);terrain.drawInstanced=true;
+            // Se usa el material guardado (assets.terrainMaterial) para que la build incluya las variantes del shader;
+            // si falta (asset antiguo), se crea uno al vuelo como antes.
+            var terrain=go.GetComponent<Terrain>();terrain.drawInstanced=true;
+            terrain.materialTemplate=assets.terrainMaterial!=null?assets.terrainMaterial:new Material(assets.terrainShader);
+            // El objeto prototipo del pasto se guarda bajo el terreno para que se destruya junto con él.
+            if(grassPrototype!=null)grassPrototype.transform.SetParent(go.transform,false);
             // Calidad del terreno: error de píxel, distancia del mapa base y distancia/densidad del pasto.
             terrain.heightmapPixelError=5;terrain.basemapDistance=120;terrain.detailObjectDistance=55;terrain.detailObjectDensity=1;
             return terrain;
@@ -119,10 +124,18 @@ namespace PixelForge
         /// <summary>Pasto del terreno que se mueve con el viento: nada en la zona de pelea, matas sueltas en el borde y espeso fuera.</summary>
         static void Grass(TerrainData data,ForgeEnvironmentAssets assets)
         {
-            // Un tipo de pasto verde y otro seco, si sus texturas existen.
-            var prototypes=new List<DetailPrototype>();
-            if(assets.grassDetail!=null)prototypes.Add(GrassPrototype(assets.grassDetail,new Color(.78f,.9f,.62f),new Color(.86f,.8f,.52f)));
-            if(assets.dryGrassDetail!=null)prototypes.Add(GrassPrototype(assets.dryGrassDetail,new Color(.92f,.86f,.62f),new Color(.82f,.7f,.45f)));
+            // Un tipo de pasto verde y otro seco. Con los materiales guardados se dibujan como malla instanciada (funciona en la build);
+            // si no existen, se usa el modo "Grass" del terreno, que solo se ve bien en el editor.
+            var prototypes=new List<DetailPrototype>();grassPrototype=null;
+            if(assets.grassMaterial!=null&&assets.dryGrassMaterial!=null)
+            {
+                prototypes.Add(MeshPrototype(assets.grassMaterial));prototypes.Add(MeshPrototype(assets.dryGrassMaterial));
+            }
+            else
+            {
+                if(assets.grassDetail!=null)prototypes.Add(GrassPrototype(assets.grassDetail,new Color(.78f,.9f,.62f),new Color(.86f,.8f,.52f)));
+                if(assets.dryGrassDetail!=null)prototypes.Add(GrassPrototype(assets.dryGrassDetail,new Color(.92f,.86f,.62f),new Color(.82f,.7f,.45f)));
+            }
             if(prototypes.Count==0)return;
             data.detailPrototypes=prototypes.ToArray();data.SetDetailResolution(Details,16);
             // Ajustes del movimiento del pasto con el viento.
@@ -147,6 +160,41 @@ namespace PixelForge
         static DetailPrototype GrassPrototype(Texture2D texture,Color healthy,Color dry)=>new DetailPrototype{
             prototypeTexture=texture,renderMode=DetailRenderMode.Grass,usePrototypeMesh=false,
             minWidth=.8f,maxWidth=1.35f,minHeight=.6f,maxHeight=1.1f,noiseSpread=.4f,healthyColor=healthy,dryColor=dry};
+
+        // Contenedor (desactivado) de los objetos prototipo del pasto; el terreno solo lee su malla y su material.
+        static GameObject grassPrototype;
+        static Mesh grassMesh;
+
+        /// <summary>Tipo de pasto dibujado como malla con GPU instancing usando su propio material URP.</summary>
+        static DetailPrototype MeshPrototype(Material material)
+        {
+            if(grassPrototype==null){grassPrototype=new GameObject("Grass Prototypes");grassPrototype.SetActive(false);}
+            var go=new GameObject(material.name,typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(grassPrototype.transform,false);
+            go.GetComponent<MeshFilter>().sharedMesh=GrassMesh();
+            var renderer=go.GetComponent<MeshRenderer>();renderer.sharedMaterial=material;renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            return new DetailPrototype{prototype=go,usePrototypeMesh=true,useInstancing=true,renderMode=DetailRenderMode.VertexLit,
+                minWidth=.8f,maxWidth=1.35f,minHeight=.6f,maxHeight=1.1f,noiseSpread=.4f};
+        }
+
+        /// <summary>
+        /// Malla de una mata: tres planos de 1×1 m cruzados cada 60°, con la base en el suelo. Las normales apuntan hacia
+        /// arriba para que la luz sea uniforme desde cualquier ángulo, como el pasto del terreno.
+        /// </summary>
+        static Mesh GrassMesh()
+        {
+            if(grassMesh!=null)return grassMesh;
+            var vertices=new List<Vector3>();var uvs=new List<Vector2>();var triangles=new List<int>();
+            for(int i=0;i<3;i++)
+            {
+                float angle=i*Mathf.PI/3;var side=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*.5f;int start=vertices.Count;
+                vertices.Add(-side);vertices.Add(-side+Vector3.up);vertices.Add(side+Vector3.up);vertices.Add(side);
+                uvs.Add(new Vector2(0,0));uvs.Add(new Vector2(0,1));uvs.Add(new Vector2(1,1));uvs.Add(new Vector2(1,0));
+                triangles.AddRange(new[]{start,start+1,start+2,start+2,start+3,start});
+            }
+            grassMesh=new Mesh{name="Grass Clump"};grassMesh.SetVertices(vertices);grassMesh.SetUVs(0,uvs);grassMesh.SetTriangles(triangles,0);
+            var normals=new Vector3[vertices.Count];for(int i=0;i<normals.Length;i++)normals[i]=Vector3.up;grassMesh.normals=normals;
+            grassMesh.RecalculateBounds();return grassMesh;
+        }
 
         /// <summary>
         /// Coloca prefabs en puntos aleatorios de un anillo alrededor del centro, manteniendo una separación mínima

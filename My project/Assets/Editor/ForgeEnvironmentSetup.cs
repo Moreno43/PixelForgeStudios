@@ -87,6 +87,46 @@ namespace PixelForge
             if(asset.dryGrassDetail==null)asset.dryGrassDetail=ReadableCopy("Prefabs/Details/Textures/Grass_Dry_BaseColor.tif","GrassDry_Detail");
             ConvertMaterials(asset);
             asset.moteMaterial=MoteMaterial();
+            asset.terrainMaterial=TerrainMaterial(asset.terrainShader);
+            asset.grassMaterial=GrassMaterial("ForgeGrass",asset.grassDetail,new Color(.74f,.86f,.58f));
+            asset.dryGrassMaterial=GrassMaterial("ForgeGrassDry",asset.dryGrassDetail,new Color(.88f,.8f,.56f));
+        }
+
+        /// <summary>
+        /// Material del suelo guardado como asset. El terreno se crea por código, así que sin este material ninguna escena
+        /// usa el shader Terrain Lit y la build descarta sus variantes (con instancing), y el suelo se ve gris.
+        /// </summary>
+        static Material TerrainMaterial(Shader shader)
+        {
+            if(shader==null)return null;
+            return Store(Converted+"/ForgeTerrain.mat",new Material(shader){enableInstancing=true});
+        }
+
+        /// <summary>
+        /// Material URP Lit para las matas de pasto. El modo "Grass" del terreno usa shaders de URP que solo existen en el
+        /// editor (en la build salían bloques blancos), así que el pasto se dibuja como malla con este material e instancing.
+        /// </summary>
+        static Material GrassMaterial(string name,Texture2D texture,Color tint)
+        {
+            if(texture==null)return null;
+            var material=new Material(Shader.Find("Universal Render Pipeline/Lit")){enableInstancing=true};
+            material.SetTexture("_BaseMap",texture);material.SetColor("_BaseColor",tint);
+            // Recorte alfa para la silueta de las hojas, ambas caras visibles y superficie mate sin brillos.
+            material.SetFloat("_AlphaClip",1);material.SetFloat("_Cutoff",.5f);material.EnableKeyword("_ALPHATEST_ON");material.SetFloat("_Cull",0);
+            material.SetFloat("_Smoothness",0);material.SetFloat("_SpecularHighlights",0);material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            material.SetFloat("_EnvironmentReflections",0);material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            material.renderQueue=(int)RenderQueue.AlphaTest;
+            return Store(Converted+"/"+name+".mat",material);
+        }
+
+        // Guarda un material nuevo o actualiza el existente en su sitio, para que las referencias sigan funcionando.
+        static Material Store(string path,Material material)
+        {
+            var existing=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(existing==null){AssetDatabase.CreateAsset(material,path);return material;}
+            existing.shader=material.shader;existing.CopyPropertiesFromMaterial(material);existing.shaderKeywords=material.shaderKeywords;
+            existing.renderQueue=material.renderQueue;existing.enableInstancing=material.enableInstancing;
+            Object.DestroyImmediate(material);EditorUtility.SetDirty(existing);return existing;
         }
 
         /// <summary>

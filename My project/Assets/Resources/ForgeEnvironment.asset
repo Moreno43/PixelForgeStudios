@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a47adc51654264e43ba68bcddee557ce, type: 3}
   m_Name: ForgeEnvironment
   m_EditorClassIdentifier: 
-  version: 2
+  version: 3
   sourceTerrain: {fileID: 15600000, guid: 9d9673381bb6ff74e96475734841baed, type: 2}
   grass: {fileID: 8574412962073106934, guid: e83e5b2c03473f74983ef0f5b9c160c0, type: 2}
   soil: {fileID: 8574412962073106934, guid: ffb94bff813c3c041b5c22cc023fb25e, type: 2}
@@ -107,3 +107,6 @@ MonoBehaviour:
   - {fileID: 2100000, guid: bc9bf875f52c5024e9000f74521ad6f4, type: 2}
   - {fileID: 2100000, guid: 607a76e1b48fc42458ef380b1ed2c7d5, type: 2}
   moteMaterial: {fileID: 2100000, guid: 15999e6676e9b894aaa67435cb6fb29b, type: 2}
+  terrainMaterial: {fileID: 2100000, guid: 94bee7fb318d2994db1533d034a740be, type: 2}
+  grassMaterial: {fileID: 2100000, guid: 02228509d5f5da242be48d9cf9c00a41, type: 2}
+  dryGrassMaterial: {fileID: 2100000, guid: 8bba978614897794ebe20ea33082a700, type: 2}
