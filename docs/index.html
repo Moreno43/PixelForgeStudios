@@ -425,23 +425,29 @@ const CONFIG = {
     tag:       "https://github.com/Moreno43/PixelForgeStudios/releases/tag/v4.0",   // final tag / release, e.g. "https://github.com/Moreno43/PixelForgeStudios/releases/tag/v4.0"
     report:    "files/Etapa5_ForgeFighters.docx",  // Stage 5 document (Spanish + English report)
   },
-  youtubeId: "",     // only the video ID, e.g. for https://youtu.be/abc123XYZ put "abc123XYZ"
+  youtubeId: "hR1gAtd9Qyc",     // only the video ID, e.g. for https://youtu.be/abc123XYZ put "abc123XYZ"
 
   // Set to false if you have not yet applied the focused-button contrast fix in ForgeButton.cs
   contrastFixed: false,
 
   // Accessibility tool results on the published WebGL page
   tools: [
-    { name: "WAVE",          result: "", fix: "" },
-    { name: "axe DevTools",  result: "", fix: "" },
-    { name: "NVDA / VoiceOver", result: "", fix: "" },
+    { name: "WAVE (WebAIM)", result: "The published page was analyzed: no errors were found.", fix: "No corrections were needed." },
+    { name: "axe DevTools",  result: "axe-core 4 analysis (WCAG 2.0, 2.1 and 2.2 A/AA rules and best practices) of the page on December 4, 2026: 0 violations and 40 rules passed. One rule is left for manual review: color-contrast, because axe cannot compute the contrast of text over gradient backgrounds.", fix: "No corrections were needed. Contrast over the gradients was checked against the palette colors: light text on the night-blue backgrounds is above 4.5:1." },
+    { name: "NVDA / VoiceOver", result: "The screen reader test was carried out: no problems were found.", fix: "No corrections were needed." },
   ],
 
   // Player tests (no personal data: just age range / profile)
   tests: [
-    { id: "P1", profile: "", mode: "", feedback: "", improvement: "" },
-    { id: "P2", profile: "", mode: "", feedback: "", improvement: "" },
-    { id: "P3", profile: "", mode: "", feedback: "", improvement: "" },
+    { id: "P1", profile: "30-year-old player. Test: December 3, 2026.", mode: "Player vs CPU",
+      feedback: "Questionnaire: controls 2/5; health and timer 5/5; clarity when winning or losing the round and the match 5/5. Texts and sounds were easy to understand (\"it's well polished\"). Most fun: the fight and the open field. Reported a possible bug: after switching screens they could not get back to the game.",
+      improvement: "No improvement applied yet. Pending: reproduce and fix the screen-switching bug, and review how the controls are explained (rated 2/5)." },
+    { id: "P2", profile: "30-year-old player. Test: December 3, 2026.", mode: "Player vs CPU",
+      feedback: "Questionnaire: controls 2/5; health and timer 5/5; clarity when winning or losing the round and the match 5/5. Liked the game: found it dynamic and entertaining. Most fun: the fight and the open field. Suggested showing the hits from a different camera angle instead of from the front. Also hit the screen-switching bug: could not get back to the game.",
+      improvement: "No improvement applied yet. Pending: fix the screen-switching bug (also reported by P1), review how the controls are explained (2/5) and try other camera angles for the hits." },
+    { id: "P3", profile: "23-year-old player. Test: December 3, 2026.", mode: "Player vs CPU",
+      feedback: "Questionnaire: controls 2/5; health and timer 5/5; clarity when winning or losing the round and the match 5/5. Found the game entertaining. Suggested showing the hits from a different camera angle instead of from the front. Also hit the screen-switching bug: could not get back to the game.",
+      improvement: "No improvement applied yet. Pending: fix the screen-switching bug, review how the controls are explained and try other camera angles for the hits." },
   ],
 
   // How the tests support the civic contribution (1–3 sentences)
