@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge Fighters – E-Portfolio | Pixel Forge Studios</title>
+<meta name="description" content="E-portfolio of Forge Fighters, a 3D fighting game prototype made in Unity by Pixel Forge Studios (UNAD – Video Game Programming).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Palette taken from the game's ForgeTheme (ForgeUI.cs) */
+  :root{
+    --night:#090d1a; --deep:#141c36; --panel:#1c2645; --line:#2c3966;
+    --orange:#ff8c1f; --cyan:#3df2d6; --danger:#ff4d52; --muted:#9eadd1; --text:#f4f6fb;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+  body{margin:0;background:var(--night);color:var(--text);font:400 17px/1.65 Inter,system-ui,sans-serif}
+  a{color:var(--cyan)} a:hover{color:#8ff9e8}
+  :focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:4px}
+  h1,h2,h3{font-family:"Chakra Petch",sans-serif;line-height:1.15;margin:0 0 .5em}
+  h2{font-size:clamp(1.7rem,3.5vw,2.4rem);font-style:italic;text-transform:uppercase;letter-spacing:.02em}
+  h2 .num{color:var(--orange);margin-right:.35em}
+  h3{font-size:1.2rem}
+  p{margin:0 0 1em}
+  .skip{position:absolute;left:-999px;top:8px;background:var(--orange);color:var(--night);padding:8px 14px;font-weight:600;z-index:99}
+  .skip:focus{left:8px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(9,13,26,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:20px;height:60px;overflow-x:auto}
+  nav .brand{font:700 1.05rem "Chakra Petch";color:var(--text);text-decoration:none;white-space:nowrap;font-style:italic}
+  nav .brand span{color:var(--orange)}
+  nav ul{display:flex;gap:18px;list-style:none;margin:0 0 0 auto;padding:0}
+  nav ul a{color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500;white-space:nowrap}
+  nav ul a:hover{color:var(--text)}
+
+  /* Hero */
+  header.hero{position:relative;overflow:hidden;padding:96px 0 80px;background:
+    linear-gradient(180deg,var(--night),var(--deep));}
+  header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-60deg,transparent 0 46px,rgba(255,255,255,.025) 46px 52px)}
+  header.hero::after{content:"";position:absolute;right:-8%;top:-30%;width:55%;height:160%;background:linear-gradient(115deg,transparent 0 30%,rgba(255,140,31,.16) 30% 52%,rgba(61,242,214,.10) 52% 64%,transparent 64%);transform:skewX(-8deg)}
+  .hero .wrap{position:relative;z-index:1}
+  .eyebrow{display:inline-block;font:700 .8rem "Chakra Petch";letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+  .hero h1{font-size:clamp(3rem,9vw,6.4rem);font-style:italic;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:.15em}
+  .hero h1 em{color:var(--orange);font-style:inherit}
+  .hero .lead{font-size:1.2rem;color:#d5dcf0;max-width:640px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin:26px 0 34px;color:var(--muted);font-size:.95rem}
+  .meta b{color:var(--text);font-weight:600}
+  .btns{display:flex;flex-wrap:wrap;gap:14px}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;font:700 1rem "Chakra Petch";text-transform:uppercase;letter-spacing:.06em;text-decoration:none;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:transform .15s}
+  .btn:hover{transform:translateX(4px)}
+  .btn.primary{background:var(--orange);color:var(--night)} .btn.primary:hover{color:var(--night)}
+  .btn.ghost{background:var(--panel);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)} .btn.ghost:hover{color:var(--text)}
+
+  /* Sections */
+  section{padding:84px 0;border-top:1px solid var(--line)}
+  section:nth-of-type(even){background:linear-gradient(180deg,var(--deep),var(--night))}
+  .intro{color:var(--muted);max-width:760px;margin-bottom:34px}
+  .grid{display:grid;gap:20px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .card h3{color:var(--text)}
+  .card p:last-child{margin-bottom:0}
+  .tag{display:inline-block;font:700 .72rem "Chakra Petch";letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:99px;margin-bottom:10px}
+  .t-or{background:rgba(255,140,31,.15);color:var(--orange)} .t-cy{background:rgba(61,242,214,.12);color:var(--cyan)} .t-rd{background:rgba(255,77,82,.15);color:#ff8a8d}
+
+  /* Placeholders for content still to be added */
+  .todo{display:inline-block;background:rgba(255,77,82,.12);border:1px dashed var(--danger);color:#ffb3b5;padding:2px 10px;border-radius:6px;font-size:.9rem}
+
+  /* Tables */
+  .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  caption{text-align:left;padding:14px 16px;color:var(--muted);font-size:.85rem;caption-side:bottom}
+  th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  th{background:var(--deep);font:700 .8rem "Chakra Petch";letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  tr:last-child td{border-bottom:0}
+  td.ok{color:var(--cyan);font-weight:600} td.fix{color:var(--orange);font-weight:600} td.lim{color:#ff8a8d;font-weight:600}
+  kbd{display:inline-block;min-width:28px;text-align:center;font:600 .82rem Inter;background:var(--deep);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:2px 7px;margin:1px}
+
+  /* Gallery */
+  .shot{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .shot img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--deep)}
+  .shot .ph{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:16px;color:var(--muted);font-size:.85rem;background:repeating-linear-gradient(-45deg,var(--deep) 0 14px,#18213f 14px 28px)}
+  .shot figcaption{padding:12px 16px;font-size:.9rem;color:var(--muted)}
+
+  /* Video */
+  .video{position:relative;aspect-ratio:16/9;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--deep)}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .video .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+
+  /* Fighters */
+  .fighter{position:relative;padding-left:20px}
+  .fighter::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:5px;border-radius:3px;background:var(--c)}
+  .fighter h3{margin-bottom:.15em;font-style:italic}
+  .fighter small{color:var(--muted)}
+
+  /* Timeline */
+  .timeline{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+  .timeline li{position:relative;padding:0 0 26px 26px}
+  .timeline li::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--night);border:3px solid var(--orange)}
+  .timeline time{font:700 .85rem "Chakra Petch";color:var(--orange);letter-spacing:.06em}
+  .timeline h3{margin:.1em 0 .3em}
+  .timeline p{color:var(--muted);margin:0}
+  .timeline code{font-size:.85rem;color:var(--cyan)}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:34px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+  .stat b{display:block;font:700 2rem "Chakra Petch";color:var(--orange)}
+  .stat span{color:var(--muted);font-size:.9rem}
+
+  /* Team */
+  .member{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+  .member img{width:150px;height:150px;object-fit:cover;border-radius:50%;border:4px solid var(--orange)}
+  .member .roles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+  blockquote{margin:0;padding:18px 22px;border-left:4px solid var(--cyan);background:var(--deep);border-radius:0 var(--radius) var(--radius) 0;font-style:italic;color:#d5dcf0}
+
+  .links a.card{text-decoration:none;color:var(--text);display:block;transition:border-color .15s,transform .15s}
+  .links a.card:hover{border-color:var(--orange);transform:translateY(-3px)}
+  .links a.card span{color:var(--muted);font-size:.9rem;word-break:break-all}
+
+  .refs{padding-left:1.2em;color:var(--muted);font-size:.95rem}
+  .refs li{margin-bottom:.6em;padding-left:.3em}
+  footer{padding:36px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;text-align:center}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top">FORGE <span>FIGHTERS</span></a>
+    <ul>
+      <li><a href="#about">Game</a></li>
+      <li><a href="#play">Play</a></li>
+      <li><a href="#video">Video</a></li>
+      <li><a href="#development">Development</a></li>
+      <li><a href="#accessibility">Accessibility</a></li>
+      <li><a href="#testing">Testing</a></li>
+      <li><a href="#civic">Civic contribution</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#evidence">Evidence</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="eyebrow">Pixel Forge Studios · E-Portfolio</span>
+    <h1>Forge <em>Fighters</em></h1>
+    <p class="lead">A 3D one-on-one fighting game prototype made in Unity. Pick one of five fighters, then win two rounds against the CPU or a friend on the same keyboard.</p>
+    <div class="meta">
+      <div><b>Course:</b> Video Game Programming (213027A)</div>
+      <div><b>University:</b> UNAD – ECBTI</div>
+      <div><b>Tutor:</b> Gonzalo Andrés Barrera Rivera</div>
+      <div><b>Stage:</b> 5 – Final delivery</div>
+      <div><b>Date:</b> December 2026</div>
+    </div>
+    <div class="btns">
+      <a class="btn primary" data-link="play" href="#play">▶ Play in browser</a>
+      <a class="btn ghost" data-link="repo" href="https://github.com/Moreno43/PixelForgeStudios">GitHub repository</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ 1. ABOUT ============ -->
+<section id="about">
+  <div class="wrap">
+    <h2><span class="num">01</span>The game</h2>
+    <p class="intro">Forge Fighters takes its combat style from Naruto Shippuden: Ultimate Ninja Storm, but uses only original characters and free assets. Two fighters face off in a forest clearing. Each match is best of three rounds, and each round lasts 60 seconds.</p>
+
+    <div class="grid g2" style="margin-bottom:34px">
+      <div class="card">
+        <span class="tag t-or">Core loop</span>
+        <h3>Read, strike, dodge</h3>
+        <p>Use punches, kicks and heavy attacks to break through your rival's guard. You can block, jump and roll out of danger with an invulnerable dodge. The dodge can even cancel the recovery of your own attack.</p>
+      </div>
+      <div class="card">
+        <span class="tag t-cy">End of game</span>
+        <h3>K.O., time-out or draw</h3>
+        <p>A round ends with a knockout or when time runs out. On a time-out, the fighter with the higher <em>percentage</em> of health left wins. A draw replays the round. The first fighter to win two rounds wins the match, and you can then choose a rematch, change fighters or go back to the menu.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:16px">Roster</h3>
+    <div class="grid g3" style="margin-bottom:34px" id="roster"></div>
+
+    <h3 style="margin-bottom:16px">Controls</h3>
+    <div class="tbl" style="margin-bottom:34px">
+      <table>
+        <thead><tr><th scope="col">Action</th><th scope="col">Player 1</th><th scope="col">Player 2</th></tr></thead>
+        <tbody>
+          <tr><td>Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></td></tr>
+          <tr><td>Jump</td><td><kbd>Space</kbd></td><td><kbd>Num 0</kbd></td></tr>
+          <tr><td>Block</td><td><kbd>Left Shift</kbd></td><td><kbd>Right Shift</kbd></td></tr>
+          <tr><td>Punch</td><td><kbd>J</kbd></td><td><kbd>Num 1</kbd></td></tr>
+          <tr><td>Kick</td><td><kbd>K</kbd></td><td><kbd>Num 2</kbd></td></tr>
+          <tr><td>Heavy attack</td><td><kbd>L</kbd></td><td><kbd>Num 3</kbd></td></tr>
+          <tr><td>Dodge (roll)</td><td><kbd>U</kbd></td><td><kbd>Num 4</kbd></td></tr>
+          <tr><td>Pause</td><td><kbd>Esc</kbd></td><td><kbd>Esc</kbd></td></tr>
+        </tbody>
+        <caption>Player 2 needs a numeric keypad. Menus also work with the mouse, or with the arrow keys and Enter.</caption>
+      </table>
+    </div>
+
+    <h3 style="margin-bottom:16px">Screenshots</h3>
+    <div class="grid g2" id="gallery"></div>
+  </div>
+</section>
+
+<!-- ============ 2. PLAY ============ -->
+<section id="play">
+  <div class="wrap">
+    <h2><span class="num">02</span>Play it</h2>
+    <p class="intro">You can play the WebGL build in your browser on itch.io, or download the Windows build. On itch.io, click the game first so it receives keyboard input.</p>
+    <div class="grid g2 links">
+      <a class="card" data-link="play" href="#">
+        <span class="tag t-or">Browser · WebGL</span>
+        <h3>Play on itch.io</h3>
+        <span data-text="play"></span>
+      </a>
+      <a class="card" data-link="download" href="#">
+        <span class="tag t-cy">Windows · .zip</span>
+        <h3>Download the executable</h3>
+        <span data-text="download"></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. VIDEO ============ -->
+<section id="video">
+  <div class="wrap">
+    <h2><span class="num">03</span>Final video</h2>
+    <p class="intro">A full walkthrough of the game: the end-of-game conditions, the accessibility features, the final commits on GitHub and the team's reflection (10 minutes max).</p>
+    <div class="video" id="videoBox"></div>
+  </div>
+</section>
+
+<!-- ============ 4. DEVELOPMENT ============ -->
+<section id="development">
+  <div class="wrap">
+    <h2><span class="num">04</span>Development</h2>
+    <p class="intro">Built with Unity 2021.3.45f2 (Universal Render Pipeline), C# in Visual Studio 2022, and Git with Git LFS on GitHub. The whole interface is built from code with Canvas, without image files.</p>
+
+    <div class="stats">
+      <div class="stat"><b>18</b><span>runtime C# scripts</span></div>
+      <div class="stat"><b>5</b><span>editor tools</span></div>
+      <div class="stat"><b>5</b><span>playable fighters</span></div>
+      <div class="stat"><b>6</b><span>Mixamo combat clips</span></div>
+      <div class="stat"><b>4</b><span>music tracks · 6 SFX</span></div>
+    </div>
+
+    <div class="grid g2">
+      <div>
+        <h3 style="margin-bottom:18px">Version history</h3>
+        <ol class="timeline">
+          <li><time>AUG 27, 2026</time><h3>v1.0 – Repository setup</h3><p>Initial commit, team profile and first upload. <code>b058f17</code></p></li>
+          <li><time>OCT 14, 2026</time><h3>v2.0 – 3D fighting game</h3><p>Combat, menus and terrain integrated into <code>main</code>. <code>78292dd</code></p></li>
+          <li><time>OCT 19, 2026</time><h3>v2.0 – Fixes</h3><p>Code adjustments and corrections. <code>ff0d1d4</code></p></li>
+          <li><time>NOV 7, 2026</time><h3>v3.0 – Visuals, animation &amp; audio</h3><p>Mixamo animations, forest arena, animated UI, music and sound effects. <code>bbedcd6</code></p></li>
+          <li><time>DEC 2026</time><h3>Final – Stage 5</h3><p><span class="todo">Add the final commits / tag here</span></p></li>
+        </ol>
+      </div>
+      <div>
+        <h3 style="margin-bottom:18px">Main scripts</h3>
+        <div class="tbl">
+          <table>
+            <thead><tr><th scope="col">Script</th><th scope="col">Responsibility</th></tr></thead>
+            <tbody>
+              <tr><td><code>ForgeArena.cs</code></td><td>Match rules, rounds, timer, CPU, K.O., victory and pause</td></tr>
+              <tr><td><code>ForgeFighter.cs</code></td><td>Fighter model, attacks, block, dodge, hit and K.O. animations</td></tr>
+              <tr><td><code>ForgeHud.cs</code></td><td>Health bars, round markers, timer and announcer</td></tr>
+              <tr><td><code>ForgeMenu.cs</code></td><td>Main menu, fighter select, VS screen, options and controls</td></tr>
+              <tr><td><code>ForgeAudio.cs</code></td><td>Music crossfades and sound effect variants</td></tr>
+              <tr><td><code>ForgeTerrain.cs</code></td><td>Procedural forest arena</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin:40px 0 16px">Obstacles we overcame</h3>
+    <div class="grid g3">
+      <div class="card"><span class="tag t-or">Rendering</span><p>The Terrain Sample shaders only supported HDRP, so an editor script rebuilds them as URP materials.</p></div>
+      <div class="card"><span class="tag t-or">Animation</span><p>There were no combat clips at first, so attacks were animated procedurally. Mixamo clips were added later, with an automatic fallback if a clip is missing.</p></div>
+      <div class="card"><span class="tag t-or">Physics</span><p>The Starter Assets colliders were disabled, so the fighters are pushed apart by code when they get closer than 0.85 m.</p></div>
+      <div class="card"><span class="tag t-or">Combat</span><p>When both fighters hit at the same time, one hit cancelled the other. Now both hits are checked before any damage is applied.</p></div>
+      <div class="card"><span class="tag t-or">Feel</span><p>The running animation made the feet slide. Its playback speed now follows the real movement speed (0.5× to 1.5×).</p></div>
+      <div class="card"><span class="tag t-or">Camera</span><p>Trees blocked the view of the fight, so the camera now stays within 19 m of the arena center.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. ACCESSIBILITY ============ -->
+<section id="accessibility">
+  <div class="wrap">
+    <h2><span class="num">05</span>Accessibility</h2>
+    <p class="intro">We checked the interface against WCAG 2.2 and the Universal Design for Learning (UDL) guidelines. Contrast ratios were calculated from the game's color palette.</p>
+    <div class="tbl" style="margin-bottom:34px">
+      <table>
+        <thead><tr><th scope="col">WCAG 2.2 criterion</th><th scope="col">Finding</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><td>1.4.3 Contrast (minimum)</td><td>White text on dark panels is 14.8:1 to 19.4:1. Gray text is 8.7:1.</td><td class="ok">Pass</td></tr>
+          <tr><td>1.4.3 Contrast (minimum)</td><td>The white label on the focused orange button was only 2.3:1. It was changed to dark text (8.4:1).</td><td class="fix" data-status="contrast">Fixed</td></tr>
+          <tr><td>1.4.1 Use of color</td><td>The players are told apart by name and side, not by color alone.</td><td class="ok">Pass</td></tr>
+          <tr><td>2.1.1 Keyboard</td><td>The whole game works with the keyboard alone.</td><td class="ok">Pass</td></tr>
+          <tr><td>2.2.2 Pause, stop, hide</td><td>Esc pauses the fight at any time.</td><td class="ok">Pass</td></tr>
+          <tr><td>2.3.1 Three flashes</td><td>The timer pulses once per second in the last 10 s, which is under 3 flashes per second.</td><td class="ok">Pass</td></tr>
+          <tr><td>2.4.7 Focus visible</td><td>The focused button slides and changes color.</td><td class="ok">Pass</td></tr>
+          <tr><td>2.5.8 Target size</td><td>Buttons are at least 340 × 52 px.</td><td class="ok">Pass</td></tr>
+          <tr><td>Control remapping</td><td>The keys are fixed and there is no gamepad support yet.</td><td class="lim">Future work</td></tr>
+          <tr><td>4.1.2 Screen readers</td><td>Unity's Canvas UI is not exposed to NVDA, JAWS or VoiceOver. The web page provides a title, language and instructions in HTML.</td><td class="lim">Limitation</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-bottom:16px">Tool results (WebGL page)</h3>
+    <div class="grid g3" style="margin-bottom:34px" id="toolResults"></div>
+
+    <h3 style="margin-bottom:16px">Universal Design for Learning</h3>
+    <div class="grid g3">
+      <div class="card"><span class="tag t-cy">Representation</span><p>Every key event has both a visual and an audio cue: text announcements, health bars that show recent damage, and a different sound for each action. You can follow the game with the sound off.</p></div>
+      <div class="card"><span class="tag t-cy">Action &amp; expression</span><p>Menus work with the keyboard or the mouse. You can play against the CPU or in local versus, and five fighters suit different play styles.</p></div>
+      <div class="card"><span class="tag t-cy">Engagement</span><p>A controls screen with drawn keys, a countdown before each round, instant rematch, pause at any time, and a volume setting that is saved between sessions.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. TESTING ============ -->
+<section id="testing">
+  <div class="wrap">
+    <h2><span class="num">06</span>Player testing</h2>
+    <p class="intro">Real players from the target audience (young people who like video games and anime) tested the game. Each one gave informed consent, played at least one full match, and answered a short questionnaire about controls, game state clarity, readability and fun.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th scope="col">Player</th><th scope="col">Profile</th><th scope="col">Mode</th><th scope="col">Feedback</th><th scope="col">Improvement applied</th></tr></thead>
+        <tbody id="testRows"></tbody>
+        <caption>Personal data is not published. Players are identified as P1, P2 and P3.</caption>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. CIVIC ============ -->
+<section id="civic">
+  <div class="wrap">
+    <h2><span class="num">07</span>Civic contribution</h2>
+    <p class="intro">Why Forge Fighters matters to its community.</p>
+    <div class="grid g2">
+      <div class="card"><span class="tag t-or">Social</span><h3>Play together, in person</h3><p>Local versus on one keyboard brings friends and family together in the same room. It is free and runs in the browser, so anyone with a computer can play without installing anything.</p></div>
+      <div class="card"><span class="tag t-or">Educational</span><h3>Open code to learn from</h3><p>The source code on GitHub shows real solutions to common Unity problems: round state machines, converting HDRP materials to URP, and syncing animations with movement. Other students can learn from it.</p></div>
+      <div class="card"><span class="tag t-or">Cultural</span><h3>Original work from local references</h3><p>The game takes the anime style many young Colombians love and turns it into original characters and settings, without copyrighted assets. It shows that video games can be made here too.</p></div>
+      <div class="card"><span class="tag t-or">Inclusive</span><h3>More people can play</h3><p>High contrast, visual and audio cues, full keyboard control, pause and volume settings make the game easier to play, including for people with hearing loss or color vision differences.</p></div>
+    </div>
+    <p style="margin-top:24px" id="civicEvidence"></p>
+  </div>
+</section>
+
+<!-- ============ 8. TEAM ============ -->
+<section id="team">
+  <div class="wrap">
+    <h2><span class="num">08</span>Team &amp; reflection</h2>
+    <div class="card member">
+      <img src="img/profile.jpg" alt="Portrait of Juan Pablo Moreno López">
+      <div style="flex:1;min-width:260px">
+        <h3 style="font-size:1.5rem;margin-bottom:0">Juan Pablo Moreno López</h3>
+        <small style="color:var(--muted)">Bello, Antioquia, Colombia · ECBTI – Multimedia Engineering</small>
+        <div class="roles">
+          <span class="tag t-or">Game Designer</span><span class="tag t-or">Programmer</span><span class="tag t-cy">Level Designer</span><span class="tag t-cy">Artist</span><span class="tag t-rd">QA Tester</span>
+        </div>
+        <p>As <b>game designer</b>, I defined the five fighters and the best-of-three rules. As <b>programmer</b>, I wrote the combat system, the CPU opponent, the end-of-game logic and the code-built UI in C#. As <b>level designer and artist</b>, I built the forest arena with procedural terrain, lighting and post-processing. As <b>tester</b>, I fixed foot sliding, overlapping fighters and simultaneous hits.</p>
+        <h3 style="margin-top:22px">Individual reflection</h3>
+        <blockquote id="reflection"></blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. EVIDENCE ============ -->
+<section id="evidence">
+  <div class="wrap">
+    <h2><span class="num">09</span>Evidence &amp; reports</h2>
+    <p class="intro">All the deliverables for Stage 5 in one place.</p>
+    <div class="grid g3 links" id="evidenceLinks"></div>
+
+    <h3 style="margin:44px 0 14px">References</h3>
+    <ol class="refs">
+      <li>Borromeo, N. A. (2021). <em>Hands-On Unity 2021 game development</em> (2nd ed.). Packt Publishing.</li>
+      <li>CAST. (2018). <em>Universal Design for Learning guidelines version 2.2</em>. <a href="https://udlguidelines.cast.org/">udlguidelines.cast.org</a></li>
+      <li>Deque Systems. (2024). <em>axe DevTools</em>. <a href="https://www.deque.com/axe/devtools/">deque.com/axe/devtools</a></li>
+      <li>itch.io. (2024). <em>Publish and distribute your game</em>. <a href="https://itch.io/">itch.io</a></li>
+      <li>Sicart, M. (2008). Defining game mechanics. <em>Game Studies, 8</em>(2). <a href="https://www.gamestudies.org/0802/articles/sicart">gamestudies.org</a></li>
+      <li>Unity Learn. (2020). <em>Create with Code</em>. <a href="https://learn.unity.com/course/create-with-code-1">learn.unity.com</a></li>
+      <li>Unity Technologies. (2022). <em>Unity Manual</em>. <a href="https://docs.unity3d.com/Manual/">docs.unity3d.com</a></li>
+      <li>WebAIM. (2024). <em>WAVE Web Accessibility Evaluation Tools</em>. <a href="https://wave.webaim.org/">wave.webaim.org</a></li>
+      <li>W3C. (2023). <em>Web Content Accessibility Guidelines (WCAG) 2.2</em>. <a href="https://www.w3.org/TR/WCAG22/">w3.org/TR/WCAG22</a></li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Forge Fighters · Pixel Forge Studios · UNAD – Video Game Programming 2026.<br>An academic prototype that uses no official Naruto characters or assets.</div>
+</footer>
+
+<script>
+/* =====================================================================
+   EDIT THIS BLOCK: fill in the links and texts below.
+   Anything left empty ("") is shown on the page as a red "to add" label.
+   ===================================================================== */
+const CONFIG = {
+  links: {
+    play:      "",   // itch.io page, e.g. "https://moreno43.itch.io/forge-fighters"
+    download:  "https://github.com/Moreno43/PixelForgeStudios/releases/download/v3.0/Forge-Fighters-v3.0-Windows.zip",   // Windows .zip (itch.io download or GitHub Release)
+    repo:      "https://github.com/Moreno43/PixelForgeStudios",
+    tag:       "https://github.com/Moreno43/PixelForgeStudios/releases/tag/v3.0",   // final tag / release, e.g. "https://github.com/Moreno43/PixelForgeStudios/releases/tag/v4.0"
+    report:    "files/Etapa5_ForgeFighters.docx",  // Stage 5 document (Spanish + English report)
+  },
+  youtubeId: "",     // only the video ID, e.g. for https://youtu.be/abc123XYZ put "abc123XYZ"
+
+  // Set to false if you have not yet applied the focused-button contrast fix in ForgeButton.cs
+  contrastFixed: false,
+
+  // Accessibility tool results on the published WebGL page
+  tools: [
+    { name: "WAVE",          result: "", fix: "" },
+    { name: "axe DevTools",  result: "", fix: "" },
+    { name: "NVDA / VoiceOver", result: "", fix: "" },
+  ],
+
+  // Player tests (no personal data: just age range / profile)
+  tests: [
+    { id: "P1", profile: "", mode: "", feedback: "", improvement: "" },
+    { id: "P2", profile: "", mode: "", feedback: "", improvement: "" },
+    { id: "P3", profile: "", mode: "", feedback: "", improvement: "" },
+  ],
+
+  // How the tests support the civic contribution (1–3 sentences)
+  civicEvidence: "",
+
+  // Your personal reflection, in English
+  reflection: "",
+
+  // Screenshots: put the images in docs/img/ with these names
+  screenshots: [
+    { file: "img/menu.png",    caption: "Main menu" },
+    { file: "img/select.png",  caption: "Fighter select with stats" },
+    { file: "img/fight.png",   caption: "Combat in the forest arena (dash trail)" },
+    { file: "img/ko.png",      caption: "K.O. announcement" },
+    { file: "img/victory.png", caption: "Victory screen with rematch options" },
+    { file: "img/pause.png",   caption: "Pause menu" },
+  ],
+};
+/* ===================================================================== */
+
+const roster = [
+  ["BLAZE", "#ff8c1f"], ["NYX", "#9b6bff"], ["ATLAS", "#ff4d52"], ["KAI", "#26ccE6"], ["VERA", "#3df2a0"]
+];
+const todo = (t) => `<span class="todo">To add: ${t}</span>`;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// Links: fill hrefs, or mark them as pending
+document.querySelectorAll("[data-link]").forEach(a => {
+  const url = CONFIG.links[a.dataset.link];
+  if (url) a.href = url; else if (a.dataset.link !== "play" || !a.classList.contains("btn")) a.removeAttribute("href");
+});
+document.querySelectorAll("[data-text]").forEach(s => {
+  const url = CONFIG.links[s.dataset.text];
+  s.innerHTML = url ? esc(url) : todo("link");
+});
+
+// Roster cards (names from ForgeArena.cs)
+$("#roster").innerHTML = roster.map(([n, c]) =>
+  `<div class="card fighter" style="--c:${c}"><h3>${n}</h3><small>Unique color, health, speed and power</small></div>`).join("");
+
+// Screenshots, with a placeholder when the image file is missing
+$("#gallery").innerHTML = CONFIG.screenshots.map(s =>
+  `<figure class="shot"><img src="${s.file}" alt="${esc(s.caption)}" loading="lazy"
+     onerror="this.outerHTML='<div class=&quot;ph&quot;>Add ${s.file}</div>'"><figcaption>${esc(s.caption)}</figcaption></figure>`).join("");
+
+// Video
+$("#videoBox").innerHTML = CONFIG.youtubeId
+  ? `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(CONFIG.youtubeId)}" title="Forge Fighters – final video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+  : `<div class="ph">${todo("YouTube video ID")}</div>`;
+
+// Contrast status
+if (!CONFIG.contrastFixed) {
+  const td = $('[data-status="contrast"]');
+  td.textContent = "To fix"; td.className = "lim";
+  td.previousElementSibling.textContent = "The white label on the focused orange button is only 2.3:1. Planned fix: dark text (8.4:1).";
+}
+
+// Tool results
+$("#toolResults").innerHTML = CONFIG.tools.map(t =>
+  `<div class="card"><span class="tag t-cy">${esc(t.name)}</span><p><b>Result:</b> ${t.result ? esc(t.result) : todo("result")}</p><p><b>Fix:</b> ${t.fix ? esc(t.fix) : todo("fix")}</p></div>`).join("");
+
+// Player tests
+$("#testRows").innerHTML = CONFIG.tests.map(t =>
+  `<tr><td><b>${esc(t.id)}</b></td>${["profile","mode","feedback","improvement"].map(k => `<td>${t[k] ? esc(t[k]) : todo(k)}</td>`).join("")}</tr>`).join("");
+
+$("#civicEvidence").innerHTML = CONFIG.civicEvidence
+  ? `<b>What the players showed us:</b> ${esc(CONFIG.civicEvidence)}` : todo("evidence from the player tests");
+$("#reflection").innerHTML = CONFIG.reflection ? esc(CONFIG.reflection) : todo("your personal reflection");
+
+// Evidence links
+const ev = [
+  ["Play (itch.io)", "play", "t-or"], ["Windows build", "download", "t-or"], ["Final video", null, "t-or"],
+  ["Repository", "repo", "t-cy"], ["Final tag / release", "tag", "t-cy"], ["Stage 5 report", "report", "t-cy"],
+];
+$("#evidenceLinks").innerHTML = ev.map(([label, key, cls]) => {
+  const url = key ? CONFIG.links[key] : (CONFIG.youtubeId ? "https://youtu.be/" + CONFIG.youtubeId : "");
+  return url
+    ? `<a class="card" href="${esc(url)}"><span class="tag ${cls}">Evidence</span><h3>${label}</h3><span>${esc(url)}</span></a>`
+    : `<div class="card"><span class="tag ${cls}">Evidence</span><h3>${label}</h3>${todo("link")}</div>`;
+}).join("");
+</script>
+</body>
+</html>
