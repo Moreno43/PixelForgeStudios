@@ -19,3 +19,7 @@
 *.dll lfs
 "My project/Assets/TerrainDemoScene_HDRP/Terrain/Data/*.asset" lfs
 LightingData.asset lfs
+
+# GitHub Pages no sirve archivos de LFS: las imágenes del e-portafolio van como archivos normales
+docs/** -filter -diff -merge
+docs/**/*.png binary
