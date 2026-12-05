@@ -121,6 +121,10 @@ namespace PixelForge
                 // (ThirdPersonController, etc.) para que no compitan con ella.
                 foreach(var component in go.GetComponentsInChildren<MonoBehaviour>())component.enabled=false;
                 foreach(var collider in go.GetComponentsInChildren<Collider>())collider.enabled=false;
+                // StarterAssetsInputs bloquea y oculta el cursor cada vez que la ventana recupera el foco, incluso desactivado,
+                // porque Unity le sigue enviando OnApplicationFocus. Tras cambiar de ventana el ratón desaparecía
+                // y no se podía volver al juego, así que se elimina: la arena lee el teclado por su cuenta.
+                foreach(var input in go.GetComponentsInChildren<StarterAssets.StarterAssetsInputs>())Object.Destroy(input);
                 // applyRootMotion=false: las animaciones no mueven al personaje, lo mueve el código.
                 // AlwaysAnimate: sigue animando aunque la cámara no lo vea.
                 animator=go.GetComponentInChildren<Animator>();animator.applyRootMotion=false;animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;

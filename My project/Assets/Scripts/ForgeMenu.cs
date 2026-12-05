@@ -41,6 +41,13 @@ namespace PixelForge
         void Update()
         {
             if(back!=null&&Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame)back();
+            ui.Refocus();
+        }
+        // Al volver de otra ventana: cursor visible y libre, y un botón con foco para usar el teclado.
+        void OnApplicationFocus(bool hasFocus)
+        {
+            if(!hasFocus||ui==null)return;
+            Cursor.lockState=CursorLockMode.None;Cursor.visible=true;ui.Refocus(true);
         }
 
         /// <summary>Pantalla de inicio: título, botones principales y franja con los 5 personajes.</summary>

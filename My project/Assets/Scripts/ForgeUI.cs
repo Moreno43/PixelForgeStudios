@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
@@ -176,6 +177,19 @@ namespace PixelForge
         public void Focus(GameObject target=null)
         {
             if(EventSystem.current!=null)EventSystem.current.SetSelectedGameObject(target!=null?target:first);
+        }
+
+        /// <summary>
+        /// Devuelve el foco al primer botón si ningún botón lo tiene (al hacer clic en un espacio vacío o al volver de otra ventana).
+        /// Sin foco las flechas y Enter no hacen nada. force=true lo hace ya; si no, espera a que se pulse una tecla.
+        /// </summary>
+        public void Refocus(bool force=false)
+        {
+            var events=EventSystem.current;
+            if(events==null||first==null)return;
+            var selected=events.currentSelectedGameObject;
+            if(selected!=null&&selected.activeInHierarchy)return;
+            if(force||(Keyboard.current!=null&&Keyboard.current.anyKey.wasPressedThisFrame))Focus();
         }
     }
 }

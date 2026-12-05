@@ -139,6 +139,7 @@ namespace PixelForge
             // Congela la simulación y la animación sin detener la entrada de la interfaz.
             // El "hit stop" usa la misma congelación durante unos frames reales para que cada impacto se sienta.
             bool paused=screen==ScreenState.Pause || screen==ScreenState.Result;
+            if(paused)overlay.Refocus();
             if(!paused&&hitStop>0)hitStop-=Time.unscaledDeltaTime;
             left.SetPaused(paused||hitStop>0);right.SetPaused(paused||hitStop>0);
             if(paused||hitStop>0)return;
@@ -221,6 +222,15 @@ namespace PixelForge
             // Salto: velocidad vertical inicial de 7 m/s.
             if(Down(jump)&&f.Height<=0 && !f.Blocking && f.Action==0 && !f.Dashing){f.VerticalSpeed=7;ForgeAudio.Play(ForgeAudio.Library?.jump,.8f);}
             return movement;
+        }
+        // Al salir de la ventana (Alt+Tab, Windows, otra pantalla) la pelea se pausa sola, así el rival no sigue golpeando.
+        // Al volver, el cursor queda visible y libre y un botón recibe el foco para continuar con el ratón o el teclado.
+        void OnApplicationFocus(bool hasFocus)
+        {
+            if(left==null||overlay==null)return;
+            if(!hasFocus){if(screen==ScreenState.Fight){screen=ScreenState.Pause;ShowOverlay(false);}return;}
+            Cursor.lockState=CursorLockMode.None;Cursor.visible=true;
+            if(screen!=ScreenState.Fight)overlay.Refocus(true);
         }
         // Cierra la pausa y devuelve la música a su volumen normal.
         void Resume(){screen=ScreenState.Fight;overlay.Hide();ForgeAudio.Duck(false);}
